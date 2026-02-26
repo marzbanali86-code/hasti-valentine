@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #todo-list { list-style-type: none; padding: 0; }
+        li { padding: 8px; border: 1px solid #ddd; margin: 5px 0; }
+        .completed { text-decoration: line-through; color: gray; }
+    </style>
+</head>
+<body>
+    <h1>To-Do List</h1>
+    <input type="text" id="new-task" placeholder="Add a new task..." />
+    <button id="add-task">Add Task</button>
+    <ul id="todo-list"></ul>
+
+    <script>
+        // Load tasks from local storage
+        const todoList = document.getElementById('todo-list');
+        const newTaskInput = document.getElementById('new-task');
+        const addTaskButton = document.getElementById('add-task');
+
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem('todoTasks')) || [];
+            tasks.forEach(task => addTaskToDOM(task));
+        }
+
+        function addTaskToDOM(task) {
+            const li = document.createElement('li');
+            li.textContent = task.text;
+            li.className = task.completed ? 'completed' : '';
+            li.addEventListener('click', () => {
+                task.completed = !task.completed;
+                li.classList.toggle('completed');
+                saveTasks();
+            });
+            todoList.appendChild(li);
+        }
+
+        function saveTasks() {
+            const tasks = [];
+            todoList.querySelectorAll('li').forEach(li => {
+                tasks.push({ text: li.textContent, completed: li.classList.contains('completed') });
+            });
+            localStorage.setItem('todoTasks', JSON.stringify(tasks));
+        }
+
+        addTaskButton.addEventListener('click', () => {
+            const taskText = newTaskInput.value;
+            if (taskText) {
+                const task = { text: taskText, completed: false };
+                addTaskToDOM(task);
+                newTaskInput.value = '';
+                saveTasks();
+            }
+        });
+
+        loadTasks();
+    </script>
+</body>
+</html>
